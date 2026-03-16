@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Планировщик</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<div class="app">
+		<header class="header">
+			<h1 class="title">Планировщик</h1>
+			<p class="subtitle">Данные сохраняются автоматически</p>
+		</header>
+
+		<nav class="view-tabs">
+			<button type="button" class="view-tab active" data-view="calendar">Календарь</button>
+			<button type="button" class="view-tab" data-view="list">День</button>
+		</nav>
+
+		<div class="view-list hidden" id="viewList">
+			<div class="week-strip">
+				<div class="week-strip-label" id="weekStripLabel">Май</div>
+				<div class="week-days" id="weekDays"></div>
+			</div>
+			<div class="day-task-list-wrap">
+				<ul id="dayTaskList" class="task-list"></ul>
+			</div>
+			<button type="button" id="listAddTaskBtn" class="btn btn-add btn-add-day">Добавить задачу</button>
+		</div>
+
+		<div class="view-calendar" id="viewCalendar">
+			<div class="calendar-header">
+				<button type="button" id="calendarPrev" class="btn-icon btn-nav" aria-label="Предыдущий месяц">‹</button>
+				<h2 id="calendarTitle" class="calendar-title"></h2>
+				<button type="button" id="calendarNext" class="btn-icon btn-nav" aria-label="Следующий месяц">›</button>
+			</div>
+			<div class="calendar-weekdays">
+				<span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+			</div>
+			<div id="calendarGrid" class="calendar-grid"></div>
+		</div>
+
+		<div id="dayModal" class="modal hidden" aria-hidden="true">
+			<div class="modal-overlay" id="modalOverlay"></div>
+			<div class="modal-box">
+				<div class="modal-header">
+					<h3 id="modalDayTitle" class="modal-title"></h3>
+					<button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+				</div>
+				<div class="modal-body">
+					<ul id="modalDayList" class="task-list"></ul>
+					<p class="modal-empty hidden" id="modalEmpty">Нет задач на этот день. Добавьте задачу с этой датой.</p>
+				</div>
+				<div class="modal-footer">
+					<button type="button" id="dayModalAddBtn" class="btn btn-add btn-add-full">Добавить задачу</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="addTaskModal" class="modal hidden" aria-hidden="true">
+			<div class="modal-overlay" id="addModalOverlay"></div>
+			<div class="modal-box modal-box-form">
+				<div class="modal-header">
+					<h3 class="modal-title">Новая задача</h3>
+					<button type="button" class="modal-close" id="addModalClose" aria-label="Закрыть">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="addTaskForm" class="edit-form">
+						<label class="edit-label">Название</label>
+						<input type="text" id="addTaskText" class="input" placeholder="Название задачи..." maxlength="500" autocomplete="off">
+						<label class="edit-label">Описание</label>
+						<textarea id="addTaskDescription" class="input input-textarea" placeholder="Описание (не показывается в календаре)..." maxlength="2000" rows="3"></textarea>
+						<label class="edit-label">Дата</label>
+						<input type="date" id="addTaskDate" class="input input-date">
+						<label class="edit-label">Приоритет</label>
+						<select id="addTaskPriority" class="input input-priority">
+							<option value="low">Низкий</option>
+							<option value="medium" selected>Средний</option>
+							<option value="high">Высокий</option>
+						</select>
+						<label class="edit-label">Теги</label>
+						<div id="addTagChoices" class="tag-choices"></div>
+						<input type="text" id="addNewTag" class="input input-new-tag" placeholder="+ новый тег" maxlength="30" autocomplete="off">
+						<div class="edit-actions">
+							<button type="submit" class="btn btn-add">Добавить</button>
+							<button type="button" id="addCancelBtn" class="btn btn-cancel">Отмена</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div id="editModal" class="modal hidden" aria-hidden="true">
+			<div class="modal-overlay" id="editModalOverlay"></div>
+			<div class="modal-box modal-box-form">
+				<div class="modal-header">
+					<h3 class="modal-title">Редактировать задачу</h3>
+					<button type="button" class="modal-close" id="editModalClose" aria-label="Закрыть">×</button>
+				</div>
+				<div class="modal-body">
+					<form id="editTaskForm" class="edit-form">
+						<label class="edit-label">Название</label>
+						<input type="text" id="editTaskText" class="input" placeholder="Название задачи..." maxlength="500" autocomplete="off">
+						<label class="edit-label">Описание</label>
+						<textarea id="editTaskDescription" class="input input-textarea" placeholder="Описание..." maxlength="2000" rows="3"></textarea>
+						<label class="edit-label">Дата</label>
+						<input type="date" id="editTaskDate" class="input input-date">
+						<label class="edit-label">Приоритет</label>
+						<select id="editTaskPriority" class="input input-priority">
+							<option value="low">Низкий</option>
+							<option value="medium" selected>Средний</option>
+							<option value="high">Высокий</option>
+						</select>
+						<label class="edit-label">Теги</label>
+						<div id="editTagChoices" class="tag-choices"></div>
+						<input type="text" id="editNewTag" class="input input-new-tag" placeholder="+ новый тег" maxlength="30" autocomplete="off">
+						<label class="edit-label edit-label-check">
+							<input type="checkbox" id="editTaskDone">
+							<span>Выполнено</span>
+						</label>
+						<div class="edit-actions">
+							<button type="submit" class="btn btn-add">Сохранить</button>
+							<button type="button" id="editCancelBtn" class="btn btn-cancel">Отмена</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<footer class="footer">
+			<span id="stats" class="stats"></span>
+		</footer>
+	</div>
+	<script src="script.js"></script>
+</body>
+</html>
